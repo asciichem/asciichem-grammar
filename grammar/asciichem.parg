@@ -1,4 +1,4 @@
-grammar AsciiChemCore version "0.11.0" {
+grammar AsciiChemCore version "0.12.0" {
   ## The AsciiChem syntax — full grammar, DSL-shaped captures
   ## (P1b, asciichem-ruby#96). Capture names and nesting mirror
   ## GrammarRules exactly so the PARG tree adapts to the same shape
@@ -27,9 +27,10 @@ grammar AsciiChemCore version "0.11.0" {
 
   ## Top-level nodes, DSL ordered-choice order (the structure
   ## reference before everything — a leading `@` cannot start any
-  ## other node — then cascade before plain reaction, annotations
+  ## other node — then the cell before reactions (a cell carries `||`,
+  ## never an arrow), cascade before plain reaction, annotations
   ## before bare molecule).
-  formula_node = structure_reference / cascade / reaction / electron_config / crystal / spectrum / calculation / zmatrix / mechanism / annotated_molecule / adduct / molecule / embedded_math / ( "\"" until "\"" "\"" ) as text_run
+  formula_node = structure_reference / cell / cascade / reaction / electron_config / crystal / spectrum / calculation / zmatrix / mechanism / annotated_molecule / adduct / molecule / electron / embedded_math / ( "\"" until "\"" "\"" ) as text_run
 
   ## The standalone structure reference (asciichem-rs#45): an ingest
   ## edge, the same posture as the CLI's `-i smiles` input mode — the
@@ -52,9 +53,35 @@ grammar AsciiChemCore version "0.11.0" {
   ## Reactants, arrow (with optional above/below conditions), products.
   reaction = ( ( terms as reactants ) arrow [ 1*( ws ) ] ( terms as products ) ) as reaction
 
-  terms = molecule 0*( plus_term )
+  terms = term 0*( plus_term )
 
-  plus_term = ( [ 1*( ws ) ] "+" [ 1*( ws ) ] molecule ) as plus_term
+  plus_term = ( [ 1*( ws ) ] "+" [ 1*( ws ) ] term ) as plus_term
+
+  ## A reaction term: a molecule, or the free electron (grammar
+  ## v0.12.0). The electron only ever starts with a lowercase `e`, so
+  ## the molecule reading (elements are capitalised) can never collide.
+  term = electron / molecule
+
+  ## The electrochemical cell (grammar v0.12.0): half-cells joined by
+  ## the salt bridge `||`. Each half-cell is a sequence of species
+  ## joined by the phase boundary `|` (single, never `||`), the
+  ## electrode beside the electrolyte: `Zn(s) | Zn^2+(aq) || Cu^2+(aq)
+  ## | Cu(s)`. Whitespace around the separators is optional and
+  ## canonicalised to one space on each side.
+  cell = ( ( half_cell ) as left [ 1*( ws ) ] "||" [ 1*( ws ) ] ( half_cell ) as right ) as cell
+
+  half_cell = ( molecule ( 1*( ( [ 1*( ws ) ] "|" !"|" [ 1*( ws ) ] ) as boundary molecule ) ) as rest ) as half_cell
+
+  ## The free electron: a first-class species in half-reactions
+  ## (`Fe^3+ + e^- -> Fe^2+`, `Cu^2+ + 2e^- -> Cu(s)`) and electrode
+  ## notation. The charge superscript is required (`e^-` or `e^+`) so
+  ## a trailing lowercase `e` after an atom — the systematic element
+  ## name `Uue`, say — can never split into a two-letter atom plus a
+  ## bare electron. The coefficient is the molecule coefficient's
+  ## rule, extended with an `e` lookahead.
+  electron = ( [ coefficient ] "e" "^" ( electron_charge ) as charge ) as electron
+
+  electron_charge = ( "-" / "+" )
 
   ## arrow.as(:arrow) {kind, above?, below?} — leading spaces ride the
   ## arrow, conditions attach with no gap.
@@ -103,7 +130,7 @@ grammar AsciiChemCore version "0.11.0" {
 
   ## Coefficient: digits only when an element or bracket follows (else
   ## the digits are subscripts/rings). Captured as {value}.
-  coefficient = ( ( 1*(%x30-39) &( "(" / "[" / "{" / %x41-5A ) ) as value ) as coefficient
+  coefficient = ( ( 1*(%x30-39) &( "(" / "[" / "{" / %x41-5A / "e" ) ) as value ) as coefficient
 
   ## Units: prefixed (isotope) atoms, bracket groups, hydrogen
   ## (bare-digit subscripts allowed), plain atoms.
@@ -279,6 +306,13 @@ grammar AsciiChemCore version "0.11.0" {
     accept "  H_2O  "
     accept "AgCl v"
     accept "AgCl ^"
+    accept "e^-"
+    accept "e^+"
+    accept "2e^-"
+    accept "Fe^3+ + e^- -> Fe^2+"
+    accept "Cu^2+ + 2e^- -> Cu(s)"
+    accept "Zn(s) | Zn^2+(aq) || Cu^2+(aq) | Cu(s)"
+    accept "Zn(s)|Zn^2+(aq)||Cu^2+(aq)|Cu(s)"
     accept "CuSO4 . 5H2O"
     accept "CuSO4 · 5H2O"
     accept "NaCl . KCl . CaCl2"
@@ -299,5 +333,11 @@ grammar AsciiChemCore version "0.11.0" {
     reject "@molfile(\"CCO\")"
     reject "@smiles("
     reject "Ca ^2+"
+    reject "e"
+    reject "e^2-"
+    reject "Uue"
+    reject "Zn(s) | Zn^2+(aq)"
+    reject "||"
+    reject "Zn(s) || Cu(s) ||"
   }
 }

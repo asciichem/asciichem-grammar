@@ -1,3 +1,14 @@
+## 0.12.0 — 2026-12-31
+
+- The free electron `e^-` becomes a first-class species: `electron`
+  parses `e^-` (optional charge superscript; bare `e` canonicalises)
+  with an optional coefficient (`2e^-`), and reaction terms accept
+  `electron / molecule`, so half-reactions parse as ordinary
+  reactions. The electrochemical `cell` joins two `half_cell`s with
+  the salt bridge `||`, each half-cell a `|`-separated species list
+  (`Zn(s) | Zn^2+(aq) || Cu^2+(aq) | Cu(s)`). Closes
+  asciichem-grammar#20. Artifact + checksums ride.
+
 ## 0.11.0 — 2026-11-23
 
 - The molecule production takes mhchem's tight parenthesised phase —
