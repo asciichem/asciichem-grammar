@@ -6,7 +6,36 @@ compiled artifact every runtime vendors. Verify your vendored copy
 against this file in CI; a mismatch means you drifted from the
 contract.
 
-## grammar-v0.11.0 (the current pin)
+## grammar-v0.12.0 (the current pin)
+
+| File | sha256 |
+|---|---|
+| `asciichem.parg` (the PARG text contract) | ea014dcd4710bc6ac29f6a26817d72dfefe8083d1887c09f9e280b7b011a6f9b |
+| `asciichem.json` (the compiled artifact) | 713707cd6a18f69488f6b656cf61783cbfd5efe24261699f2ea27fc4140b8025 |
+
+Artifact header: grammar `AsciiChemCore`, artifact version `0.12.0`,
+shape `parsanol-tree/v2`, binding_version 1 (compiled with the
+Parsanol::PARG compiler 1.8.33.1).
+
+**The v0.12.0 change (asciichem-grammar#20 — electrons, half-reactions,
+electrochemical cells):** the free electron `e^-` becomes a
+first-class species. `electron` parses `e^-` (the charge superscript is
+required — `e^-` or `e^+` — so a trailing lowercase `e` such as the
+systematic element name `Uue` cannot split into an atom plus a bare
+electron) with an optional leading coefficient (`2e^-`; the shared
+`coefficient` rule's lookahead gains `e`). Reaction terms take
+`term = electron / molecule`, so half-reactions such as
+`Fe^3+ + e^- -> Fe^2+` and `Cu^2+ + 2e^- -> Cu(s)` are ordinary
+reactions. The electrochemical `cell` joins two `half_cell`s with the
+salt bridge `||`; each half-cell is a `molecule` followed by one or
+more `|`-separated species (the phase boundary, never the first `|` of
+`||`): `Zn(s) | Zn^2+(aq) || Cu^2+(aq) | Cu(s)`. Whitespace around the
+separators is optional. `cell` precedes `cascade`/`reaction` in
+`formula_node`; `electron` joins `formula_node` after `molecule`
+(a lowercase `e` can never start a molecule). Inline suite: eight new
+accepts and five new rejects.
+
+## grammar-v0.11.0 (superseded)
 
 | File | sha256 |
 |---|---|
