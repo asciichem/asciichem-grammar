@@ -6,7 +6,28 @@ compiled artifact every runtime vendors. Verify your vendored copy
 against this file in CI; a mismatch means you drifted from the
 contract.
 
-## grammar-v0.12.0 (the current pin)
+## grammar-v0.13.0 (the current pin)
+
+| File | sha256 |
+|---|---|
+| `asciichem.parg` (the PARG text contract) | 92001cdf821a381619e17a41008ba59e75cdcdb4fa1b3b66a2bec9575a0d6428 |
+| `asciichem.json` (the compiled artifact) | 5ba6fa3923aa17c57c4f343253c05f35c2de23a49d7cbe91db5ae0e2ce7df20a |
+
+Artifact header: grammar `AsciiChemCore`, artifact version `0.13.0`,
+shape `parsanol-tree/v2`, binding_version 1 (compiled with the
+Parsanol::PARG compiler 1.8.33.1).
+
+**The v0.13.0 change (asciichem-ruby#348 — reaction atom maps):**
+`map_annotation = "@map(" ( 1*(%x30-39) ) as atom_map ( ")" ) as
+map_close` joins `atom_annotation` as its final alternative (after
+`fractional_annotation`), so an atom may carry a reaction atom-map
+number: `C@map(1)`, `Fe^3+@map(12)`. The annotation is the canonical
+AsciiChem spelling of the SMILES bracket-atom map `:n` (`[C:1]`), and
+the `atom_map` capture carries the digits as a string. Digits only —
+`C@map()` and `C@map(x)` reject. Inline suite: two new accepts and
+two new rejects.
+
+## grammar-v0.12.0 (superseded)
 
 | File | sha256 |
 |---|---|

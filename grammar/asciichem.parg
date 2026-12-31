@@ -1,4 +1,4 @@
-grammar AsciiChemCore version "0.12.0" {
+grammar AsciiChemCore version "0.13.0" {
   ## The AsciiChem syntax — full grammar, DSL-shaped captures
   ## (P1b, asciichem-ruby#96). Capture names and nesting mirror
   ## GrammarRules exactly so the PARG tree adapts to the same shape
@@ -184,7 +184,9 @@ grammar AsciiChemCore version "0.12.0" {
 
   ## Atom annotations, DSL order: coordinates, parity, multiplicity,
   ## title, fractional coordinates.
-  atom_annotation = [ coordinate_annotation ] [ parity_annotation ] [ chirality_annotation ] [ multiplicity_annotation ] [ title_annotation ] [ fractional_annotation ]
+  ## `@map(n)` — the reaction atom-map number (asciichem-ruby#348),
+  ## the canonical spelling of SMILES bracket atoms' `:n` (`[C:1]`).
+  atom_annotation = [ coordinate_annotation ] [ parity_annotation ] [ chirality_annotation ] [ multiplicity_annotation ] [ title_annotation ] [ fractional_annotation ] [ map_annotation ]
 
   coordinate_annotation = "@(" ( float_number ) as x2 "," ( float_number ) as y2 [ "," ( float_number ) as z2 ] ( ")" ) as coord_close
 
@@ -199,6 +201,8 @@ grammar AsciiChemCore version "0.12.0" {
   title_annotation = "@t(" "\"" ( until "\"" ) as atom_title ( "\"" ) as title_quote ( ")" ) as title_close
 
   fractional_annotation = "@f(" ( float_number ) as x_fract "," ( float_number ) as y_fract "," ( float_number ) as z_fract ( ")" ) as fract_close
+
+  map_annotation = "@map(" ( 1*(%x30-39) ) as atom_map ( ")" ) as map_close
 
   float_number = [ "-" ] 1*(%x30-39) [ "." 0*(%x30-39) ]
 
@@ -319,6 +323,8 @@ grammar AsciiChemCore version "0.12.0" {
     accept "Ag^+ + Cl^- -> AgCl v"
     accept "CaCO_3 ->[heat] CaO + CO_2 ^"
     accept "C@(10,20)@R@m(2)@t(\"C1\")"
+    accept "C@map(1)"
+    accept "Fe^3+@map(12)"
     accept "@smiles(\"CCO\")"
     accept "@smiles(\"c1ccccc1\")"
     accept "@smiles(\"CCO\") H_2O"
@@ -336,6 +342,8 @@ grammar AsciiChemCore version "0.12.0" {
     reject "e"
     reject "e^2-"
     reject "Uue"
+    reject "C@map()"
+    reject "C@map(x)"
     reject "Zn(s) | Zn^2+(aq)"
     reject "||"
     reject "Zn(s) || Cu(s) ||"

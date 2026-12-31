@@ -1,3 +1,14 @@
+## 0.13.0 — 2026-12-31
+
+- Atom maps: the `@map(n)` atom annotation — the canonical AsciiChem
+  spelling of SMILES bracket atoms' `:n` (`[C:1]` → `C@map(1)`) and
+  the reaction atom-mapping number every runtime round-trips through
+  the model and the wire form. `map_annotation` is the final
+  `atom_annotation` alternative (digits only, inside `@map(...)`), so
+  existing annotations are untouched and `C@map(1)` /
+  `Fe^3+@map(12)` parse. Closes the grammar half of
+  asciichem-ruby#348. Artifact + checksums ride.
+
 ## 0.12.0 — 2026-12-31
 
 - The free electron `e^-` becomes a first-class species: `electron`
