@@ -27,8 +27,20 @@ mismatches = []
 # the ids listed here. When a runtime gains the capability (e.g.
 # dot components, chemomer#131), the fixture flips and the entry
 # is removed.
+#
+# The mechanism / spectrum / calculation body rejections are the same
+# split: the PARG captures each `{...}` body opaquely, and the body
+# parsers in every runtime (not the grammar) reject an empty mechanism
+# clause, a peak without its separator, and a calculation property
+# without its separator (asciichem-tests 0.35.0).
 RUNTIME_LEVEL_REJECTS = %w[
   structure-reference/dot-components
+  fuzz/21-beyond-formula-edges-24
+  fuzz/21-beyond-formula-edges-25
+  fuzz/21-beyond-formula-edges-26
+  reject/mechanism-interior-empty-clause
+  reject/spectrum-peak-without-separator
+  reject/calculation-property-without-separator
 ].freeze
 
 Dir.glob(File.join(fixtures_dir, "*.json")).sort.each do |file|
