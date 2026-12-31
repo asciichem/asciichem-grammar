@@ -1,3 +1,11 @@
+## 0.14.0 — 2027-01-01
+
+- Polymers and biologics (asciichem-ruby#353): `polymer[Name](params){...}`
+  with nested balanced-brace `block[Name](...){...}` bodies,
+  `peptide[Name](params){residue sequence}`, and
+  `nucleic[Name](params){base sequence}` are first-class beyond-formulas
+  productions. Artifact + checksums ride.
+
 ## 0.13.0 — 2026-12-31
 
 - Atom maps: the `@map(n)` atom annotation — the canonical AsciiChem

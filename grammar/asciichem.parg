@@ -1,4 +1,4 @@
-grammar AsciiChemCore version "0.13.0" {
+grammar AsciiChemCore version "0.14.0" {
   ## The AsciiChem syntax — full grammar, DSL-shaped captures
   ## (P1b, asciichem-ruby#96). Capture names and nesting mirror
   ## GrammarRules exactly so the PARG tree adapts to the same shape
@@ -30,7 +30,7 @@ grammar AsciiChemCore version "0.13.0" {
   ## other node — then the cell before reactions (a cell carries `||`,
   ## never an arrow), cascade before plain reaction, annotations
   ## before bare molecule).
-  formula_node = structure_reference / cell / cascade / reaction / electron_config / crystal / spectrum / calculation / zmatrix / mechanism / annotated_molecule / adduct / molecule / electron / embedded_math / ( "\"" until "\"" "\"" ) as text_run
+  formula_node = structure_reference / cell / cascade / reaction / electron_config / crystal / spectrum / calculation / zmatrix / mechanism / polymer / peptide / nucleic / annotated_molecule / adduct / molecule / electron / embedded_math / ( "\"" until "\"" "\"" ) as text_run
 
   ## The standalone structure reference (asciichem-rs#45): an ingest
   ## edge, the same posture as the CLI's `-i smiles` input mode — the
@@ -229,6 +229,18 @@ grammar AsciiChemCore version "0.13.0" {
   ## mechanism{steps}
   mechanism = ( "mechanism" [ ( "{" ( until "}" ) as mechanism_body ( "}" ) as mechanism_body_close ) ] ) as mechanism_node
 
+  ## polymer[Name](params){repeat-unit or block list}
+  polymer = ( "polymer" [ ( "[" ( until "]" ) as polymer_name ( "]" ) as polymer_name_close ) ] [ ( "(" ( until ")" ) as polymer_params ( ")" ) as polymer_params_close ) ] [ ( "{" ( 0*( polymer_nested / ( !"}" %x00-10FFFF ) ) ) as polymer_body ( "}" ) as polymer_body_close ) ] ) as polymer_node
+
+  ## Balanced-brace content for polymer bodies (nested block[...]{...}).
+  polymer_nested = "{" 0*( polymer_nested / ( !"}" %x00-10FFFF ) ) "}"
+
+  ## peptide[Name](params){residue sequence}
+  peptide = ( "peptide" [ ( "[" ( until "]" ) as peptide_name ( "]" ) as peptide_name_close ) ] [ ( "(" ( until ")" ) as peptide_params ( ")" ) as peptide_params_close ) ] [ ( "{" ( until "}" ) as peptide_body ( "}" ) as peptide_body_close ) ] ) as peptide_node
+
+  ## nucleic[Name](params){base sequence}
+  nucleic = ( "nucleic" [ ( "[" ( until "]" ) as nucleic_name ( "]" ) as nucleic_name_close ) ] [ ( "(" ( until ")" ) as nucleic_params ( ")" ) as nucleic_params_close ) ] [ ( "{" ( until "}" ) as nucleic_body ( "}" ) as nucleic_body_close ) ] ) as nucleic_node
+
   # -- electron configuration ----------------------------------------------
 
   ## `1s2 2s2 2p6` — at least two orbital terms (DSL repeat(2)).
@@ -305,6 +317,14 @@ grammar AsciiChemCore version "0.13.0" {
     accept "calc(b3lyp){energy: -234.5}"
     accept "zmatrix{ C1 H2 C1 1.09 }"
     accept "mechanism{ step1: A -> B }"
+    accept "polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}"
+    accept "polymer[PEG](n=45,head=CH_3,tail=OH){CH_2-CH_2-O}"
+    accept "polymer[PS-b-PMMA](n=2){block[PS](n=100){CH_2-CH(C_6H_5)} . block[PMMA](n=200){CH_2-C(CH_3)(CO_2CH_3)}}"
+    accept "peptide[glucagon](direction=N->C){His-Ser-Gln}"
+    accept "peptide[d-Ala-d-Ala](direction=N->C,N=H,C=OH){D-Ala-D-Ala}"
+    accept "nucleic[DNA](direction=5->3){A-G-C-T}"
+    accept "nucleic[RNA](direction=5->3,N=OH,C=OH){A-U-G-C}"
+    accept "nucleic[siRNA](direction=5->3){A-U-G-C(m6A)-A}"
     accept "H_2O @name(\"water\") @cas(\"7732-18-5\")"
     accept "H_2O @meta(\"source\",\"handbook\")"
     accept "  H_2O  "
@@ -347,5 +367,8 @@ grammar AsciiChemCore version "0.13.0" {
     reject "Zn(s) | Zn^2+(aq)"
     reject "||"
     reject "Zn(s) || Cu(s) ||"
+    reject "polymer[PE](n=1000){CH_2-CH_2"
+    reject "peptide[glucagon](direction=N->C){His-Ser"
+    reject "nucleic[DNA](direction=5->3){A-G-C-T"
   }
 }

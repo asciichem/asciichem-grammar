@@ -6,7 +6,26 @@ compiled artifact every runtime vendors. Verify your vendored copy
 against this file in CI; a mismatch means you drifted from the
 contract.
 
-## grammar-v0.13.0 (the current pin)
+## grammar-v0.14.0 (the current pin)
+
+| File | sha256 |
+|---|---|
+| `asciichem.parg` (the PARG text contract) | 5fdea983e59175bfb13c2262a859ccf4540c04b47a214ec84db18955268e4174 |
+| `asciichem.json` (the compiled artifact) | 2b09cd72c876794db76bb6587e97a4c1e7b78acfd25c0f4216dbd18032d18ed9 |
+
+Artifact header: grammar `AsciiChemCore`, artifact version `0.14.0`,
+shape `parsanol-tree/v2`, binding_version 1 (compiled with the
+Parsanol::PARG compiler 1.8.41.0).
+
+**The v0.14.0 change (asciichem-ruby#353 — polymers and biologics):**
+Three beyond-formulas productions join `formula_node` after `mechanism`:
+`polymer[Name](params){repeat-unit or block list}` (its body uses the
+balanced-brace rule `polymer_nested` so nested `block[Name](...){...}`
+groups parse), `peptide[Name](params){residue sequence}`, and
+`nucleic[Name](params){base sequence}`. Inline suite: seven new accepts
+and three new rejects.
+
+## grammar-v0.13.0 (superseded)
 
 | File | sha256 |
 |---|---|
