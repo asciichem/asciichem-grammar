@@ -36,7 +36,7 @@ jobs:
           path: asciichem-tests
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
       - name: Bundle the PARG compiler
         run: cd ../parsanol-ruby && bundle install --path vendor/bundle
       - name: Grammar acceptance suite (compile + inline tests)
