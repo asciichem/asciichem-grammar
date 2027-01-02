@@ -38,7 +38,7 @@ jobs:
         with:
           ruby-version: "4.1"
       - name: Bundle the PARG compiler
-        run: cd ../parsanol-ruby && bundle install --path vendor/bundle
+        run: cd ../parsanol-ruby && bundle config set --local path vendor/bundle && bundle install
       - name: Grammar acceptance suite (compile + inline tests)
         run: |
           cd ../parsanol-ruby
